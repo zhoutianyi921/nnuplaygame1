@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎨 南师美院·模拟人生</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  background: radial-gradient(ellipse at top, #2d1b4e 0%, #1a1a2e 70%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.container {
+  width: 100%; max-width: 820px;
+  background: linear-gradient(170deg, #faf8f5, #f0ebe3);
+  border-radius: 32px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
+  overflow: hidden; position: relative;
+}
+.header {
+  background: linear-gradient(135deg, #2d1b4e, #1a1a2e);
+  padding: 28px 35px 22px; color: #f0ebe3;
+  border-bottom: 4px solid #c9a96e;
+}
+.header h1 { font-size: 22px; font-weight: 700; letter-spacing: 3px; }
+.header h1 span { color: #c9a96e; }
+.header .campus-tag {
+  font-size: 12px; opacity: 0.5; margin-top: 4px; letter-spacing: 2px;
+  font-style: italic;
+}
+.game-body { padding: 28px 35px 35px; }
+
+/* START */
+#start-screen { text-align: center; }
+#start-screen .logo { font-size: 64px; margin-bottom: 8px; }
+#start-screen h2 { font-size: 26px; color: #2d1b4e; margin-bottom: 4px; }
+#start-screen .subtitle { color: #999; font-size: 13px; margin-bottom: 22px; }
+#start-screen .intro-story {
+  background: #f8f4ef; border-radius: 16px; padding: 18px 20px;
+  margin: 0 0 22px; text-align: left; font-size: 13px; color: #666; line-height: 1.9;
+  border-left: 4px solid #c9a96e;
+}
+.major-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 0 0 18px; }
+.major-btn {
+  padding: 14px 8px; border: 2px solid #e8e2d8; border-radius: 14px;
+  background: #fff; cursor: pointer; transition: all .3s;
+  font-size: 13px; font-family: inherit; text-align: center; position: relative; overflow: hidden;
+}
+.major-btn:hover { border-color: #c9a96e; transform: translateY(-3px); box-shadow: 0 10px 25px rgba(201,169,110,0.2); }
+.major-btn.selected { border-color: #c9a96e; background: #fdf6ec; box-shadow: 0 0 0 3px rgba(201,169,110,0.25); }
+.major-btn .icon { font-size: 26px; display: block; margin-bottom: 4px; }
+.major-btn .name { font-weight: 700; color: #2d1b4e; font-size: 14px; }
+.major-btn .desc { font-size: 10px; color: #aaa; margin-top: 3px; }
+.start-btn {
+  padding: 16px 48px; background: linear-gradient(135deg, #2d1b4e, #1a1a2e);
+  color: #fff; border: none; border-radius: 50px; font-size: 17px;
+  cursor: pointer; transition: all .3s; font-family: inherit;
+  letter-spacing: 3px;
+}
+.start-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(45,27,78,0.4); }
+.start-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+/* STATS */
+.stats-bar {
+  display: flex; flex-wrap: wrap; gap: 5px;
+  background: rgba(45,27,78,0.04); border-radius: 14px;
+  padding: 12px 16px; margin-bottom: 16px;
+}
+.stat-item { flex: 1; min-width: 56px; text-align: center; }
+.stat-item .label { font-size: 10px; color: #aaa; display: block; letter-spacing: 1px; }
+.stat-item .value {
+  font-size: 20px; font-weight: 700; color: #2d1b4e; display: inline-block;
+  transition: all .4s cubic-bezier(.34,1.56,.64,1);
+}
+.stat-item .value.pulse { transform: scale(1.35); }
+.stat-bar { width: 100%; height: 3px; background: #e8e2d8; border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.stat-bar-inner { height: 100%; border-radius: 2px; transition: width .6s ease; }
+
+/* PROGRESS */
+.progress-bar-wrap {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+}
+.progress-bar-wrap .q-num { font-size: 13px; color: #888; white-space: nowrap; }
+.progress-bar-wrap .q-num strong { color: #2d1b4e; font-size: 17px; }
+.progress-track { flex: 1; height: 5px; background: #e8e2d8; border-radius: 3px; overflow: hidden; }
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, #c9a96e, #a8854a);
+  border-radius: 3px; transition: width .5s ease;
+}
+
+/* MAJOR BADGE */
+.major-badge {
+  display: inline-block; padding: 5px 16px 5px 12px;
+  background: linear-gradient(135deg, rgba(201,169,110,0.15), rgba(201,169,110,0.08));
+  border-radius: 20px; font-size: 12px; color: #8a6d3b; font-weight: 700;
+  margin-bottom: 14px; letter-spacing: 1px;
+}
+.major-badge .season {
+  font-weight: 400; color: #aaa; font-size: 11px; margin-left: 6px;
+}
+
+/* QUESTION */
+.q-area { margin-bottom: 18px; }
+.q-context {
+  font-size: 13px; color: #999; line-height: 1.8;
+  margin-bottom: 10px; padding: 12px 16px; background: #f8f6f2;
+  border-radius: 12px; border-left: 3px solid #c9a96e;
+}
+.q-context .campus-icon { margin-right: 6px; }
+.q-title { font-size: 17px; font-weight: 700; color: #2d1b4e; line-height: 1.6; }
+
+/* OPTIONS */
+.option-list { display: flex; flex-direction: column; gap: 9px; }
+.option-btn {
+  position: relative; overflow: hidden;
+  padding: 15px 18px; border: 2px solid #ece6dc; border-radius: 14px;
+  background: #fff; cursor: pointer; transition: all .25s ease;
+  text-align: left; font-size: 14px; font-family: inherit;
+  display: flex; align-items: center; gap: 14px; user-select: none;
+}
+.option-btn:hover { border-color: #c9a96e; background: #fdfaf5; transform: translateX(5px); }
+.option-btn .opt-label {
+  display: inline-flex; width: 28px; height: 28px; min-width: 28px;
+  background: #f0ebe3; border-radius: 50%;
+  align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px; color: #2d1b4e; transition: all .3s;
+}
+.option-btn .opt-text { flex: 1; line-height: 1.5; }
+.option-btn.selected {
+  border-color: #c9a96e; background: #fdf6ec;
+  animation: optPop .35s cubic-bezier(.34,1.56,.64,1);
+}
+.option-btn.selected .opt-label { background: #c9a96e; color: #fff; }
+@keyframes optPop { 0%{transform:scale(1)} 50%{transform:scale(1.02)} 100%{transform:scale(1)} }
+
+/* RIPPLE */
+.ripple {
+  position: absolute; border-radius: 50%;
+  background: rgba(201,169,110,0.25);
+  transform: scale(0); animation: rippleAnim .6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+/* NEXT */
+.next-btn {
+  width: 100%; padding: 15px; margin-top: 16px;
+  background: linear-gradient(135deg, #c9a96e, #b8955a);
+  color: #fff; border: none; border-radius: 14px;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  transition: all .3s; font-family: inherit; letter-spacing: 2px;
+  position: relative; overflow: hidden;
+}
+.next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(201,169,110,0.4); }
+.next-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* RESULT */
+#result-screen { text-align: center; }
+#result-screen .result-icon { font-size: 72px; margin-bottom: 6px; }
+#result-screen .result-title { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+#result-screen .result-subtitle { font-size: 14px; color: #999; margin-bottom: 16px; }
+.result-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin: 18px 0; }
+.result-stat { background: #f8f4ef; padding: 12px 8px; border-radius: 12px; }
+.result-stat .rs-label { font-size: 10px; color: #aaa; }
+.result-stat .rs-value { font-size: 22px; font-weight: 700; color: #2d1b4e; }
+.result-desc {
+  background: linear-gradient(135deg, #fdf6ec, #f8f4ef);
+  padding: 20px; border-radius: 16px; margin: 14px 0;
+  text-align: left; line-height: 1.9; font-size: 14px; color: #555;
+}
+.result-desc .highlight { color: #c9a96e; font-weight: 700; }
+.restart-btn {
+  padding: 14px 40px; background: linear-gradient(135deg, #2d1b4e, #1a1a2e);
+  color: #fff; border: none; border-radius: 50px; font-size: 15px;
+  cursor: pointer; transition: all .3s; font-family: inherit;
+}
+.restart-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(45,27,78,0.4); }
+
+/* ANIMATIONS */
+.fade-in { animation: fadeIn .5s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+.fade-out { animation: fadeOut .25s ease forwards; }
+@keyframes fadeOut { to{opacity:0;transform:translateY(-10px)} }
+
+/* TIPS */
+.tip {
+  text-align: center; font-size: 11px; color: #ccc;
+  margin-top: 10px; letter-spacing: 1px;
+}
+
+@media (max-width: 600px) {
+  .container { border-radius: 20px; }
+  .header { padding: 18px 20px; }
+  .header h1 { font-size: 18px; }
+  .game-body { padding: 18px 20px 25px; }
+  .major-grid { grid-template-columns: 1fr 1fr; }
+  .stats-bar { gap: 3px; padding: 8px 10px; }
+  .stat-item { min-width: 40px; }
+  .stat-item .value { font-size: 16px; }
+  .result-stats { grid-template-columns: repeat(2,1fr); }
+  .q-context { font-size: 12px; padding: 10px 14px; }
+}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+  <div class="header">
+    <h1>🎨 南师美院 · <span>模拟人生</span></h1>
+    <div class="campus-tag">— 南京师范大学 · 仙林校区 —</div>
+  </div>
+  <div class="game-body">
+
+    <!-- START -->
+    <div id="start-screen" class="fade-in">
+      <div class="logo">🏛️</div>
+      <h2>你的故事，从仙林开始</h2>
+      <p class="subtitle">南京师范大学美术学院 · 2022级新生</p>
+      <div class="intro-story">
+        九月，你拖着行李箱走进了"东方最美校园"的另一校区——<strong>南京师范大学仙林校区</strong>。<br>
+        梧桐树影斑驳，红柱灰墙的建筑群静静矗立，这座曾属于<strong>金陵女子大学</strong>的百年学府，
+        即将成为你艺术生涯的起点。<br><br>
+        美术学院的大楼在100号楼深处，你深吸一口气——<br>
+        大学四年，会把你塑造成怎样的人？
+      </div>
+      <div class="major-grid" id="major-select"></div>
+      <button class="start-btn" id="start-btn" disabled>🎮 开始大学生活</button>
+    </div>
+
+    <!-- GAME -->
+    <div id="game-screen" style="display:none">
+      <div class="stats-bar" id="stats-bar"></div>
+      <div class="progress-bar-wrap">
+        <span class="q-num"><strong id="q-num">1</strong>/20</span>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:5%"></div></div>
+      </div>
+      <div class="major-badge" id="major-badge"></div>
+      <div class="q-area" id="q-area">
+        <div class="q-context" id="q-context"></div>
+        <div class="q-title" id="q-title"></div>
+      </div>
+      <div class="option-list" id="option-list"></div>
+      <button class="next-btn" id="next-btn" disabled>继续 →</button>
+      <div class="tip">💡 按键盘 1-4 快速选择 · Enter 继续</div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="result-screen" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const MAJORS = [
+  { id:'art-edu', name:'美术师范', icon:'🍎', desc:'传道授业，培育下一代', color:'#e8a87c' },
+  { id:'fine-art', name:'纯艺',     icon:'🎨', desc:'自由创作，纯粹表达', color:'#c9a96e' },
+  { id:'product', name:'产品设计',  icon:'📱', desc:'以人为本，设计生活', color:'#7eb8a0' },
+  { id:'visual',  name:'视觉传达',  icon:'🎯', desc:'视觉语言，沟通故事', color:'#b895c9' },
+  { id:'cross-media', name:'跨媒体',icon:'🌈', desc:'数字边界，实验艺术', color:'#6db4c9' },
+  { id:'environment', name:'环境设计',icon:'🌿', desc:'空间营造，环境对话', color:'#8fc9a8' }
+];
+
+const STAT_META = {
+  academic:{label:'📚 学业',color:'#4a90d9'},
+  practice:{label:'💼 实践',color:'#e8856b'},
+  major:{label:'🎯 专业',color:'#c9a96e'},
+  social:{label:'👥 社交',color:'#7eb8a0'},
+  vision:{label:'🌏 眼界',color:'#b895c9'},
+  will:{label:'💪 意志',color:'#6db4c9'},
+  wealth:{label:'💰 财力',color:'#e8a87c'}
+};
+const LABELS = ['A','B','C','D'];
+
+function initStats(mid) {
+  const b = {academic:5,practice:5,major:5,social:5,vision:5,will:5,wealth:5};
+  const bonus = {
+    'art-edu':{academic:2,social:1,major:1},
+    'fine-art':{major:2,vision:2,will:1},
+    'product':{practice:2,major:1,vision:1},
+    'visual':{practice:2,vision:1,social:1},
+    'cross-media':{vision:2,major:1,practice:1},
+    'environment':{practice:2,academic:1,vision:1}
+  };
+  Object.entries(bonus[mid]||{}).forEach(([k,v])=>b[k]+=v);
+  return b;
+}
+
+// ===================== QUESTIONS =====================
+const Q = {
+  shared: [
+    // Q1
+    {
+      ctx:'🏛️ 九月初，广乐楼·美院新生见面会。葛逸君站在讲台上，目光落在你身上："用一句话，说说你对艺术的理解。"',
+      q:'你会怎么回答？',
+      opts:[
+        {text:'"艺术是表达内心最真实的声音"', eff:{academic:2,vision:1}},
+        {text:'"我想用设计思维去解决真实世界的问题"', eff:{practice:2,major:1}},
+        {text:'"还在探索中，希望在美院找到属于自己的方向"', eff:{social:1,vision:1,will:1}},
+        {text:'"美是多元的，我想尝试一切可能性"', eff:{vision:2,major:1}}
+      ]
+    },
+    // Q2
+    {
+      ctx:'🏛️ 新生参观美院——这座曾属于金陵女子大学的建筑群红柱灰墙、回廊幽深。阳光透过梧桐叶洒在青砖地上。',
+      q:'哪个角落最吸引你？',
+      opts:[
+        {text:'传统画室——松节油的气味和百年窗棂透进的光', eff:{major:2,academic:1}},
+        {text:'数字媒体实验室——最新设备让你跃跃欲试', eff:{practice:1,vision:2}},
+        {text:'美院资料室——从《历代名画记》到当代前沿理论', eff:{academic:2,vision:1}},
+        {text:'二楼展厅——学长学姐的获奖作品挂满整面墙', eff:{major:1,will:1,vision:1}}
+      ]
+    },
+    // Q3
+    {
+      ctx:'📖 敬文图书馆泡了一整个下午后，第一堂专业课——老师让大家画一幅"自画像"。',
+      q:'你从哪个角度入手？',
+      opts:[
+        {text:'写实精细，用素描功底展现最真实的自己', eff:{academic:2,will:1}},
+        {text:'抽象表现，用色彩和笔触传达当下的情绪', eff:{vision:2,major:1}},
+        {text:'结合数字媒介，做一幅动态影像自画像', eff:{practice:2,major:1}},
+        {text:'致敬一位大师的风格，再进行自我再创作', eff:{academic:1,vision:1,major:1}}
+      ]
+    },
+    // Q4
+    {
+      ctx:'🖼️ 美院双年展在采月湖畔的美术馆开幕。全院优秀作品集中展出，连外校都有人专程来看。',
+      q:'你的看展状态是——',
+      opts:[
+        {text:'认真看每一件作品，用备忘录记下灵感和感悟', eff:{academic:2,vision:1}},
+        {text:'约上朋友一起逛，边看边讨论边拍照', eff:{social:2,practice:1}},
+        {text:'主动和参展作者交流，讨教创作思路和技法', eff:{social:2,major:1}},
+        {text:'暗下决心：明年双年展，我的作品也要挂在这里', eff:{will:2,major:1}}
+      ]
+    },
+    // Q5
+    {
+      ctx:'🍂 梧桐叶飘落在长椅上，你在仙林的长廊里摊开英语书。四六级报名开始了——留学的念头也在心里冒了芽。',
+      q:'你的语言学习策略是？',
+      opts:[
+        {text:'制定严格计划，每天打卡背单词刷真题', eff:{academic:2,will:1}},
+        {text:'直接报雅思/托福班，目标明确为留学铺路', eff:{vision:2,academic:1}},
+        {text:'先考四级看看水平，六级随缘不急', eff:{academic:1}},
+        {text:'艺术生学什么洋文？专业够强才是硬道理', eff:{major:1,will:-1}}
+      ]
+    },
+    // Q6
+    {
+      ctx:'😔 德风园的石凳上，你坐了很久。导师那句"缺乏灵魂"的评语还在耳边回响——第一次评图课，你被当众批评了。',
+      q:'你如何应对？',
+      opts:[
+        {text:'虚心接受，课后反复修改直到自己满意为止', eff:{will:2,major:2}},
+        {text:'当放屁坚持自己的风格——艺术本就没有标准答案', eff:{will:2,vision:1}},
+        {text:'找学长学姐取经，了解老师的审美偏好和评分标准', eff:{social:2,practice:1}},
+        {text:'钻进资料室，从大师作品里寻找新的灵感', eff:{academic:1,vision:1,major:1}}
+      ]
+    },
+    // Q7
+    {
+      ctx:'🌙 回到宿舍，推开门——室敌又在打游戏外放，而你的效果图还没画完。已经第十次了。',
+      q:'你如何处理？',
+      opts:[
+        {text:'坦诚沟通，心平气和地一起制定宿舍公约', eff:{social:2,will:1}},
+        {text:'买降噪耳机，去美院通宵工作室做作品', eff:{will:2,major:1}},
+        {text:'找辅导员申请调换宿舍', eff:{practice:1}},
+        {text:'逼自己适应环境，在嘈杂中练出专注力', eff:{will:3}}
+      ]
+    },
+    // Q8
+    {
+      ctx:'💕 西山图书馆三楼艺术区。你伸手去拿《艺术的故事》，另一只手也同时握住了书脊。四目相对——',
+      q:'你会怎么做？',
+      opts:[
+        {text:'"你也喜欢这本书？" —— 主动开口加微信', eff:{social:2}, trig:'love'},
+        {text:'心跳加速但默默收回手，把这份悸动画进作品里', eff:{major:1,will:1}},
+        {text:'礼貌让给对方，自己去别的书架看看', eff:{academic:1,social:1}},
+        {text:'偷偷记下TA的样子，发朋友圈问"有人认识吗"', eff:{social:1,practice:1}}
+      ]
+    },
+    // Q9
+    {
+      ctx:'📋 大二下学期，转专业申请窗口打开了。你站在敬文图书馆门口，看着来来往往的同学——',
+      q:'你的决定是？',
+      opts:[
+        {text:'坚定留在原专业——行行出状元，深耕下去', eff:{will:2,major:1}},
+        {text:'转入纯艺方向——追随内心对艺术的纯粹热爱', eff:{vision:2,major:1}, trig:'major-fine'},
+        {text:'转入设计方向（视传/产品）——为就业多一份保障', eff:{practice:2,major:1}, trig:'major-design'},
+        {text:'不转专业，但开始辅修第二领域', eff:{academic:1,vision:1,practice:1}}
+      ]
+    },
+    // Q10
+    {
+      ctx:'✈️ 留学还是国内发展？你坐在采月湖边的长椅上，看着湖面倒映的百年建筑，认真思考这个问题。',
+      q:'你对未来的规划偏向——',
+      opts:[
+        {text:'英美顶级院校——罗德岛/UAL/帕森斯，世界顶尖', eff:{vision:2,wealth:-2}, trig:'abroad-usuk'},
+        {text:'欧洲大陆——意/法/德，感受古典艺术的底蕴', eff:{vision:3,wealth:-2}, trig:'abroad-eu'},
+        {text:'日韩方向——东方美学的另一种可能性', eff:{vision:2,wealth:-1}, trig:'abroad-asia'},
+        {text:'留在国内——考研或就业，稳扎稳打也很好', eff:{practice:2,will:1}, trig:'domestic'}
+      ]
+    }
+  ],
+
+  // Standard path (non-fine-art)
+  standard: [
+    // Q11
+    {
+      ctx:'☀️ 大二暑假，仙林体育馆旁树林的蝉鸣声里，你摊开日历——两个月的时间，不能浪费。',
+      q:'你的暑假计划是——',
+      opts:[
+        {text:'参加国际暑期艺术工作坊，和不同背景的人碰撞灵感', eff:{major:2,vision:2}},
+        {text:'找一家设计公司或画廊实习，提前感受职场', eff:{practice:2,major:1}},
+        {text:'闭关创作，集中精力打磨作品集', eff:{major:2,will:2}},
+        {text:'去西部采风写生，一路走一路画', eff:{vision:2,major:1}}
+      ]
+    },
+    // Q12
+    {
+      ctx:'📂 作品集——艺术生的"第二张脸"。你看着电脑里零零散散的文件，决定——',
+      q:'你的作品集策略是？',
+      opts:[
+        {text:'求精不求多，每一件作品反复打磨到极致', eff:{major:2,will:2}},
+        {text:'求广求新，展示风格和媒介的多样性', eff:{major:1,vision:1,practice:1}},
+        {text:'兼顾个人风格与商业价值，两条腿走路', eff:{major:2,practice:2}},
+        {text:'不太着急，等毕业设计时一起做也来得及', eff:{academic:1,will:-1}}
+      ]
+    },
+    // Q13
+    {
+      ctx:'🏆 导师找到你，在国际青年艺术大赛的推荐表上写下了你的名字。这是一个走向国际舞台的机会。',
+      q:'你的态度是——',
+      opts:[
+        {text:'全力以赴备赛，这是让作品被看到的最好机会', eff:{major:2,vision:2}},
+        {text:'有点担心水平不够，但还是硬着头皮答应试试', eff:{will:1,major:1}},
+        {text:'一边备赛一边做其他准备，不把所有鸡蛋放一个篮子', eff:{practice:2}},
+        {text:'婉拒并推荐同学去，自己帮忙做后勤支持', eff:{social:2}}
+      ]
+    },
+    // Q14
+    {
+      ctx:'🌅 站在起霞坡上，夕阳把南师校园染成金色。大三结束了，你必须做出选择——',
+      q:'接下来你走哪条路？',
+      opts:[
+        {text:'考研深造——冲击更高的学术平台', eff:{academic:3,will:1}, trig:'path-graduate'},
+        {text:'全力申请国外院校——准备作品集和语言', eff:{vision:3,major:2}, trig:'path-abroad'},
+        {text:'直接就业——去设计公司/大厂当牛马', eff:{practice:3,social:1}, trig:'path-job'},
+        {text:'考教资/考公——追求一份稳定的体制内工作', eff:{practice:2,will:1}, trig:'path-teacher'}
+      ]
+    },
+    // Q15
+    {
+      ctx:'⏰ 毕业倒计时100天。招聘会、申请截止日、考研冲刺……所有事情堆在了一起。',
+      q:'你的备战状态是？',
+      opts:[
+        {text:'全力冲刺——每天泡在工作室和图书馆', eff:{will:2,major:2}},
+        {text:'按部就班——制定计划稳步推进', eff:{practice:2,academic:1}},
+        {text:'借力而行——利用老师和校友资源走内推', eff:{social:2,practice:1}},
+        {text:'压力太大——开始逃避和拖延……', eff:{will:-2}}
+      ]
+    },
+    // Q16
+    {
+      ctx:'🌪️ 创作陷入瓶颈。你走在梧桐大道上，落叶铺了一地——怎么都找不到状态。',
+      q:'你如何突破瓶颈？',
+      opts:[
+        {text:'出去看展、旅行，换个环境找灵感', eff:{vision:2,major:1}},
+        {text:'找导师和同学深度交流，获取反馈', eff:{social:2,major:1}},
+        {text:'咬牙死磕——不破楼兰终不还', eff:{will:3}},
+        {text:'战略转移——先做别的方向，不在一棵树上吊死', eff:{practice:1,vision:1}}
+      ]
+    },
+    // Q17
+    {
+      ctx:'🎨 采月湖畔的工作室里，毕业创作的白板正对着你。这是四年来最重要的作品。',
+      q:'你选择的创作方向是？',
+      opts:[
+        {text:'关注社会议题——用艺术表达公共关怀', eff:{academic:2,vision:2}},
+        {text:'深入自我内心——做一次极私密的自我表达', eff:{major:2,will:1}},
+        {text:'商业与艺术结合——考虑市场的接受度', eff:{practice:2,major:1}},
+        {text:'实验性跨媒体——挑战传统艺术的边界', eff:{vision:2,major:2}}
+      ]
+    },
+    // Q18
+    {
+      ctx:'💼 实习第三周，领导当着全组的面否了你的设计方案。会议室里安静得可怕。',
+      q:'你如何应对职场的第一道坎？',
+      opts:[
+        {text:'虚心接受——在修改中学习商业设计的逻辑', eff:{practice:2,will:1}},
+        {text:'据理力争——完整阐述自己的设计理念', eff:{will:2,major:1}},
+        {text:'私下请教资深同事——了解行业里的潜规则', eff:{social:2,practice:1}},
+        {text:'表面答应修改——内心已经在看下一家', eff:{practice:1}}
+      ]
+    },
+    // Q19
+    {
+      ctx:'📱 手机震动。你低头一看——一条改变命运的消息。',
+      q:'你收到的是——',
+      opts:[
+        {text:'心仪公司的录用通知书 ✨', eff:{practice:3,wealth:3}, trig:'good-job'},
+        {text:'考研复试通过 / 留学offer来了 ✨', eff:{academic:3,vision:2}, trig:'good-school'},
+        {text:'什么都没有收到完蛋了…… 😰', eff:{will:-2}, trig:'bad-nothing'},
+        {text:'创业项目获得学校孵化基金支持 ✨', eff:{vision:2,practice:2}, trig:'good-startup'}
+      ]
+    },
+    // Q20
+    {
+      ctx:'🎓 毕业典礼在体育中心举行。学士帽的流苏从右拨到左。聚光灯打在你身上——',
+      q:'你的毕业感言主题是——',
+      opts:[
+        {text:'"艺术让我成为了更好的人" —— 感恩', eff:{academic:1,vision:1,social:1}},
+        {text:'"感谢每一次没有放弃的自己" —— 坚持', eff:{will:3}},
+        {text:'"世界很大，我们江湖再见" —— 洒脱', eff:{social:2,vision:1}},
+        {text:'"路虽远，行则将至" —— 励志', eff:{will:2,major:1}}
+      ]
+    }
+  ],
+
+  // Fine art path (replaces Q11-Q14, Q18)
+  fineArt: [
+    // FA-Q11 replace
+    {
+      ctx:'🖌️ 全国美展江苏省选拔开始了！美院公告栏前围满了人——这是一个含金量极高的展览机会。',
+      q:'你如何把握这个机会？',
+      opts:[
+        {text:'投入全部精力备战——这是一个被看见的绝佳舞台', eff:{major:2,will:2}},
+        {text:'申请艺术家驻留项目——换个环境激发新灵感', eff:{vision:2,major:2}},
+        {text:'跟随导师参与集体创作课题——学习团队协作', eff:{academic:2,major:1}},
+        {text:'去敦煌/西藏采风——从传统文化里汲取养分', eff:{vision:3,will:1}}
+      ]
+    },
+    // FA-Q12 replace
+    {
+      ctx:'🖼️ 你在工作室里整理这学期的作品，准备投稿几个青年艺术节。但总感觉差了点什么——',
+      q:'你觉得自己的创作最需要提升的是——',
+      opts:[
+        {text:'技法与基本功——打好扎实的表达基础', eff:{major:2,academic:1}},
+        {text:'观念与思想深度——让作品有更厚的内核', eff:{vision:2,major:1}},
+        {text:'跨媒介实验——尝试更多元的表达方式', eff:{practice:1,major:1,vision:1}},
+        {text:'建立个人风格——形成独一无二的艺术语言', eff:{major:2,will:2}}
+      ]
+    },
+    // FA-Q13 replace
+    {
+      ctx:'🏆 导师在国际青年艺术大赛的推荐表上写下了你的名字。这是一个走向国际舞台的机会。',
+      q:'你的态度是——',
+      opts:[
+        {text:'全力以赴备赛——这是纯艺学生难得的跳板', eff:{major:2,vision:2}},
+        {text:'担心水平不够——但还是硬着头皮答应试试', eff:{will:1,major:1}},
+        {text:'一边备赛一边联系画廊——为自己的未来铺路', eff:{practice:2}},
+        {text:'婉拒并推荐同学去——自己帮忙做后勤', eff:{social:2}}
+      ]
+    },
+    // FA-Q14 replace
+    {
+      ctx:'🌅 站在起霞坡上，夕阳把南师校园染成金色。大三结束，作为一名纯艺学生——',
+      q:'你选择哪条路？',
+      opts:[
+        {text:'考研深造——用学历为自己增加竞争力', eff:{academic:3,will:1}, trig:'path-graduate'},
+        {text:'全力申请国外艺术院校——出去开眼界', eff:{vision:3,major:2}, trig:'path-abroad'},
+        {text:'直接就业——去画廊/美术馆/艺术机构', eff:{practice:3,social:1}, trig:'path-job'},
+        {text:'成为独立艺术家——自由创作，自负盈亏', eff:{major:2,will:2}, trig:'path-independent'}
+      ]
+    },
+    // FA-Q18 replace
+    {
+      ctx:'🔥 你的毕业作品在学院预展上引起了争议——有人觉得是杰作，有人直言"看不懂"。',
+      q:'面对争议，你的态度是——',
+      opts:[
+        {text:'坚持自我——艺术不需要所有人都理解', eff:{will:2,major:2}},
+        {text:'反思调整——尝试在自我表达和观众之间搭桥', eff:{practice:2,vision:1}},
+        {text:'请教导师——听取权威的专业意见', eff:{social:2,major:1}},
+        {text:'写一篇创作阐述——用文字解释自己的理念', eff:{academic:2,will:1}}
+      ]
+    }
+  ]
+};
+
+// ===================== ENDINGS =====================
+const ENDINGS = {
+  'artist-star': {
+    icon:'🌟', title:'艺术新星', color:'#c9a96e',
+    subtitle:'你的作品开始在艺术界崭露头角',
+    desc: s => `四年前走进仙林的那个秋天，你选择了用艺术说话。
+如今，你的作品在展览上获得了业内关注，有画廊向你伸出了橄榄枝。
+你明白，这条路才刚刚开始——但你已经迈出了最关键的一步。`
+  },
+  'design-elite': {
+    icon:'💼', title:'设计精英', color:'#4a90d9',
+    subtitle:'你进入了一流的互联网大厂，用创意改变世界',
+    desc: s => `从南师美院通宵工作室到顶级设计公司的工位，你用了四年。
+那些被否了又改、改了又否的方案，最终都变成了作品集里最闪亮的作品。
+你证明了——艺术生的价值，不仅在于创作，更在于创造。`
+  },
+  'graduate-school': {
+    icon:'🎓', title:'学术深造', color:'#7eb8a0',
+    subtitle:'你考入了理想院校继续攻读硕士',
+    desc: s => `考研成绩出来的那一刻，你知道所有的早起和熬夜都值得了。
+从随园走向更高的学术平台，你将在艺术的道路上走得更远。
+也许有一天，你会回到这里——成为站在讲台上的那个人。`
+  },
+  'study-abroad': {
+    icon:'🌍', title:'国际视野', color:'#b895c9',
+    subtitle:'你踏上了海外留学之路',
+    desc: s => `跨越时区与国界，你的艺术版图从此扩展到世界。
+在异国的美术馆、工作室和街头，你找到了全新的语言。
+这段经历，将让你的创作拥有更丰富的维度。`
+  },
+  'teacher': {
+    icon:'👩‍🏫', title:'人民教师', color:'#e8a87c',
+    subtitle:'你成为了一名美术教师，点亮更多孩子的艺术梦想',
+    desc: s => `站在讲台上的那一刻，你想起四年前美院新生见面会上的自己。
+从学生到老师，身份的转变让你明白——教育不是灌输，而是点燃火焰。
+你正在做着最有意义的事。`
+  },
+  'life-winner': {
+    icon:'💑', title:'艺术人生赢家', color:'#e8856b',
+    subtitle:'事业与爱情双丰收，TA在台下为你鼓掌',
+    desc: s => `四年前图书馆里的那次相遇，没想到会走到今天。
+你们一起看展、一起创作、一起经历了最好的大学时光。
+毕业了，你们的故事还在继续——🌙`
+  },
+  'independent-artist': {
+    icon:'✨', title:'独立艺术家', color:'#c9a96e',
+    subtitle:'你成为了一名自由创作的独立艺术家',
+    desc: s => `你选择了最艰难但也最自由的路——独立艺术创作。
+没有固定薪水，没有KPI，但有无限的可能。
+这条路不好走，但你知道——真正的艺术，从来都不走捷径。`
+  },
+  'normal': {
+    icon:'🎈', title:'平凡毕业', color:'#888',
+    subtitle:'没有惊天动地，但每一步都踏实',
+    desc: s => `没有成为最耀眼的那一个，也没有跌入谷底。
+你按时修满了学分，完成了毕业创作，拿到了毕业证。
+未来还在迷雾中，但平凡也是一种踏实的力量。
+只是如果再来一次，或许可以再勇敢一点。`
+  },
+  'bad-delay': {
+    icon:'⚠️', title:'延毕', color:'#d9534f',
+    subtitle:'学分未修满 / 毕业创作未通过',
+    desc: s => `当同学们穿着学士服在合影时，你坐在空荡荡的工作室里。
+还有几门课需要重修，毕业创作也要重新来过。
+四年的时光仿佛被按下了暂停键。
+但也许——这只是你人生中迟来的一课。`
+  },
+  'unemployed': {
+    icon:'❌', title:'毕业即失业', color:'#d9534f',
+    subtitle:'简历石沉大海，未来一片迷茫',
+    desc: s => `毕业典礼那天，你强颜欢笑拍了合照。
+身边的同学有的读研、有的进了大厂、有的去了国外。
+而你，投出的几十份简历像扔进了大海，没有回音。`
+  },
+  'struggling-artist': {
+    icon:'💔', title:'失意艺术家', color:'#d9534f',
+    subtitle:'坚持艺术理想，却难以为继',
+    desc: s => `你选择了纯艺术的道路，但现实比想象中更骨感。
+没有稳定收入，作品也少有人问津。
+你开始怀疑——艺术到底能不能当饭吃？
+也许，理想和现实之间，还需要一座叫"生存"的桥。`
+  }
+};
+
+// ===================== STATE =====================
+let st = {
+  majorId:null, majorName:'', stats:{}, qIndex:0,
+  sel:null, flags:{}, history:[], isFineArt:false
+};
+
+// ===================== RENDER =====================
+function renderMajors() {
+  document.getElementById('major-select').innerHTML = MAJORS.map(m =>
+    `<button class="major-btn" data-id="${m.id}" onclick="selMajor('${m.id}')">
+      <span class="icon">${m.icon}</span>
+      <span class="name">${m.name}</span>
+      <span class="desc">${m.desc}</span>
+    </button>`
+  ).join('');
+}
+
+function selMajor(id) {
+  document.querySelectorAll('.major-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelector(`.major-btn[data-id="${id}"]`).classList.add('selected');
+  const m = MAJORS.find(x=>x.id===id); st.majorId=id; st.majorName=m.name;
+  document.getElementById('start-btn').disabled=false;
+}
+
+function startGame() {
+  if(!st.majorId) return;
+  st.stats=initStats(st.majorId); st.qIndex=0; st.sel=null; st.flags={}; st.history=[];
+  st.isFineArt = st.majorId==='fine-art';
+  document.getElementById('start-screen').style.display='none';
+  document.getElementById('result-screen').style.display='none';
+  document.getElementById('game-screen').style.display='block';
+  renderStats(); renderQ();
+}
+
+function renderStats() {
+  document.getElementById('stats-bar').innerHTML = Object.keys(STAT_META).map(k => {
+    const m=STAT_META[k]; const v=st.stats[k]||0; const pct=Math.min(v/38*100,100);
+    return `<div class="stat-item">
+      <span class="label">${m.label}</span>
+      <span class="value" id="sv-${k}">${v}</span>
+      <div class="stat-bar"><div class="stat-bar-inner" style="width:${pct}%;background:${m.color}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function getQ(idx) {
+  const shared = Q.shared;
+  // Q1-Q10 are shared
+  if(idx < 10) return shared[idx];
+  // Q11-Q14, Q18 differ for fine art
+  const isFA = st.isFineArt || st.flags['major-fine'];
+  const faIdx = idx - 11; // 0,1,2,3 for Q11-14
+  const fa18Idx = 4; // Q18 is the 5th in fineArt array
+  
+  if(isFA && idx >=11 && idx <= 13) return Q.fineArt[faIdx];
+  if(isFA && idx === 17) return Q.fineArt[faIdx]; // Q18 for fine art
+  return Q.standard[idx - 10]; // standard Q11-Q20
+}
+
+function renderQ() {
+  const q = getQ(st.qIndex);
+  if(!q) { showResult(); return; }
+  st.sel = null;
+  document.getElementById('next-btn').disabled = true;
+  document.getElementById('q-num').textContent = st.qIndex + 1;
+  document.getElementById('progress-fill').style.width = `${((st.qIndex+1)/20)*100}%`;
+
+  // Major badge
+  const seasons = ['🍂 大一·秋','🍂 大一·秋','🌸 大一·春','🌸 大一·春','🍃 大二·秋','🍃 大二·秋',
+    '☀️ 大二·夏','☀️ 大二·夏','🍁 大二·秋','🍁 大二·秋','🌻 大二·夏','🌻 大二·夏',
+    '🌻 大二·夏','🌻 大二·夏','🌅 大三·秋','🌅 大三·秋','🌅 大三·秋','🌅 大三·秋',
+    '🌆 大四·春','🌆 大四·春'];
+  const season = seasons[st.qIndex] || '';
+  document.getElementById('major-badge').innerHTML =
+    `${MAJORS.find(m=>m.id===st.majorId).icon} ${st.majorName} <span class="season">${season}</span>`;
+
+  document.getElementById('q-context').innerHTML = q.ctx;
+  document.getElementById('q-title').textContent = q.q;
+
+  document.getElementById('option-list').innerHTML = q.opts.map((o,i) =>
+    `<button class="option-btn" onclick="selOpt(${i}, event)">
+      <span class="opt-label">${LABELS[i]}</span>
+      <span class="opt-text">${o.text}</span>
+    </button>`
+  ).join('');
+
+  // Fade
+  const area = document.getElementById('q-area');
+  area.classList.remove('fade-in'); void area.offsetWidth;
+  area.classList.add('fade-in');
+}
+
+function selOpt(idx, ev) {
+  const q = getQ(st.qIndex); if(!q) return;
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b=>b.classList.remove('selected'));
+  const btn = btns[idx];
+  if(!btn) return;
+  btn.classList.add('selected');
+  st.sel = idx;
+  document.getElementById('next-btn').disabled = false;
+  // Ripple
+  if(ev) {
+    const rect = btn.getBoundingClientRect();
+    const x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+    const rip = document.createElement('span');
+    rip.className = 'ripple';
+    const size = Math.max(rect.width, rect.height);
+    rip.style.cssText = `width:${size}px;height:${size}px;left:${x-size/2}px;top:${y-size/2}px`;
+    btn.appendChild(rip);
+    setTimeout(()=>rip.remove(), 600);
+  }
+}
+
+function nextQ() {
+  if(st.sel===null) return;
+  const q = getQ(st.qIndex); const opt = q.opts[st.sel];
+  // Apply effects
+  Object.entries(opt.eff).forEach(([k,v])=>{ st.stats[k]=(st.stats[k]||0)+v; });
+  st.history.push({idx:st.qIndex, optIdx:st.sel, eff:opt.eff});
+  if(opt.trig) st.flags[opt.trig]=true;
+  // Update fine art flag after Q9
+  if(st.qIndex === 9 && opt.trig === 'major-fine') st.isFineArt = true;
+  renderStats();
+  // Pulse stats
+  Object.keys(opt.eff).forEach(k => {
+    const el = document.getElementById(`sv-${k}`);
+    if(el) { el.classList.add('pulse'); setTimeout(()=>el.classList.remove('pulse'), 400); }
+  });
+  st.qIndex++;
+  st.qIndex >= 20 ? showResult() : renderQ();
+}
+
+// ===================== ENDING =====================
+function getEnding() {
+  const s = st.stats; const f = st.flags;
+  const mid = st.majorId;
+  // Difficulty adjustments
+  const diffBonus = (mid==='fine-art'||f['major-fine']) ? 3 : (mid==='environment' ? 2 : 0);
+  const willDiff = (mid==='fine-art'||f['major-fine']) ? 2 : (mid==='environment' ? 1 : 0);
+
+  // Bad Endings
+  if((s.academic||0) < 12 + willDiff && (s.will||0) < 12) return 'bad-delay';
+  if((s.practice||0) < 14 + diffBonus && (s.major||0) < 14 + diffBonus
+     && !f['good-job'] && !f['good-school'] && !f['good-startup']) return 'unemployed';
+  if((mid==='fine-art'||f['major-fine']) && (s.major||0)>=18 && (s.practice||0)<12
+     && !f['path-abroad'] && !f['path-job'] && !f['good-job']) return 'struggling-artist';
+
+  // Good Endings
+  if(f['love']) {
+    const ok = (s.practice||0)>=20 || (s.academic||0)>=20 || (s.major||0)>=22;
+    if(ok) return 'life-winner';
+  }
+  if((mid==='fine-art'||f['major-fine']) && f['path-independent']) return 'independent-artist';
+  if((s.major||0) >= 22+diffBonus && (s.vision||0) >= 22 && (mid!=='fine-art'||f['path-job']||f['path-abroad'])) return 'artist-star';
+  if((s.practice||0) >= 24+diffBonus && (s.major||0) >= 20+diffBonus) return 'design-elite';
+  if(f['path-abroad'] && (s.vision||0) >= 20) return 'study-abroad';
+  if(f['path-graduate'] && (s.academic||0) >= 22) return 'graduate-school';
+  if(f['path-teacher'] || ((s.academic||0)>=16 && (s.practice||0)>=16)) return 'teacher';
+
+  return 'normal';
+}
+
+function showResult() {
+  document.getElementById('game-screen').style.display='none';
+  const rid = getEnding(); const end = ENDINGS[rid];
+  const bad = ['bad-delay','unemployed','struggling-artist'].includes(rid);
+  const c = document.getElementById('result-screen');
+  c.style.display='block'; c.className='fade-in';
+  c.innerHTML = `
+    <div class="result-icon">${end.icon}</div>
+    <div class="result-title" style="color:${bad?'#d9534f':end.color}">${end.title}</div>
+    <div class="result-subtitle">${end.subtitle}</div>
+    <div style="margin:8px 0;font-size:13px;color:#888;">
+      ${MAJORS.find(m=>m.id===st.majorId).icon} ${st.majorName} · 南京师范大学美术学院
+    </div>
+    <div class="result-stats">
+      ${Object.keys(STAT_META).map(k =>
+        `<div class="result-stat">
+          <div class="rs-label">${STAT_META[k].label}</div>
+          <div class="rs-value" style="color:${STAT_META[k].color}">${st.stats[k]||0}</div>
+        </div>`
+      ).join('')}
+    </div>
+    <div class="result-desc">${end.desc(st).replace(/\n/g,'<br>')}</div>
+    <div style="margin:14px 0;padding:12px 16px;background:#f0ebe3;border-radius:12px;text-align:left;font-size:12px;color:#888;line-height:1.8;">
+      <strong style="color:#2d1b4e;">📜 四年回顾</strong><br>
+      ${st.history.map((h,i)=>`${i+1}. ${(getQ(h.idx)?.q||'').slice(0,22)}… → ${LABELS[h.optIdx]}`).join('<br>')}
+    </div>
+    <button class="restart-btn" onclick="resetGame()">🔄 开启新人生</button>
+  `;
+}
+
+function resetGame() {
+  st = {majorId:null,majorName:'',stats:{},qIndex:0,sel:null,flags:{},history:[],isFineArt:false};
+  document.getElementById('result-screen').style.display='none';
+  document.getElementById('game-screen').style.display='none';
+  document.getElementById('start-screen').style.display='block';
+  document.getElementById('start-btn').disabled=true;
+  document.querySelectorAll('.major-btn').forEach(b=>b.classList.remove('selected'));
+}
+
+// ===================== INIT =====================
+renderMajors();
+document.getElementById('start-btn').addEventListener('click', startGame);
+document.getElementById('next-btn').addEventListener('click', nextQ);
+document.addEventListener('keydown', e => {
+  if(e.key>='1'&&e.key<='4') {
+    const i=parseInt(e.key)-1; const b=document.querySelectorAll('.option-btn');
+    if(b[i]) b[i].click();
+  }
+  if(e.key==='Enter'||e.key===' ') {
+    const n=document.getElementById('next-btn');
+    if(!n.disabled) n.click();
+  }
+});
+console.log('🎨 南师美院·模拟人生 loaded');
+</script>
+</body>
+</html>
